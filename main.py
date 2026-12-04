@@ -12,12 +12,26 @@ ENTRY = "The Judge, the Jury & My Git History"
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# The gate (RULES.txt): /output/entry.txt must be UTF-8 text of 1 to 140
+# characters, not only white space. Enforce it here so a bad edit fails
+# loudly at build time instead of silently failing the gate.
+MAX_CHARS = 140
+
+
+def validate(entry: str) -> str:
+    if not entry or entry.strip() == "":
+        raise ValueError("entry must not be empty or only white space")
+    if len(entry) > MAX_CHARS:
+        raise ValueError(f"entry is {len(entry)} characters, over the 140 limit")
+    return entry
+
 
 def main() -> None:
+    text = validate(ENTRY)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     # No trailing newline: the file holds exactly the group chat name.
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(text)
 
 
 if __name__ == "__main__":
